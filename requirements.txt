@@ -1,0 +1,19 @@
+# Core & data
+numpy>=1.26
+pandas>=2.1
+matplotlib>=3.8
+scikit-learn>=1.4
+tqdm>=4.66
+
+# Models & LLM
+catboost>=1.2
+torch>=2.2
+transformers>=4.40
+accelerate>=0.30
+bitsandbytes>=0.43
+
+# Experiment tracking & data versioning
+mlflow>=2.14
+dagshub>=0.3
+dvc>=3.50
+dvc-s3>=3.2
