@@ -1,2 +1,6 @@
 /you-are-bot-2.zip
 .env
+*.json
+*.csv
+*.zip*
+!*.zip.dvc

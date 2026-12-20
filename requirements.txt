@@ -4,6 +4,7 @@ pandas>=2.1
 matplotlib>=3.8
 scikit-learn>=1.4
 tqdm>=4.66
+gdown
 
 # Models & LLM
 catboost>=1.2
