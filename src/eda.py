@@ -114,7 +114,7 @@ def get_long_words_df(
                 rows.append({
                     "is_bot": row["is_bot"],
                     "dialog_id": row["dialog_id"],
-                    "word": w[:40],
+                    "word": w[:20],
                     "word_len": len(w),
                     #"text_preview": row["text_str"][:10],
                 })
