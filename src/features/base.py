@@ -1,4 +1,5 @@
 from __future__ import annotations
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -7,6 +8,7 @@ import pandas as pd
 def build_participant_features(
     msgs_df: pd.DataFrame,
     base_participants_df: pd.DataFrame,
+    save_path: str | Path | None = None,
 ) -> pd.DataFrame:
     m = msgs_df.copy()
     text_series = m["text_str"] if "text_str" in m.columns else m["text"].fillna("")
@@ -105,5 +107,8 @@ def build_participant_features(
     out["commas_per_word"] = np.where(
         out["total_words"] > 0, out["total_commas"] / out["total_words"], 0.0
     )
-
+    if save_path is not None:
+        out_path = Path(save_path)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out.to_parquet(out_path, index=False)
     return out
