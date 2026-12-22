@@ -3,4 +3,9 @@
 *.json
 *.csv
 *.zip*
+<<<<<<< Updated upstream
 !*.dvc
+=======
+!*.zip.dvc
+/features
+>>>>>>> Stashed changes
