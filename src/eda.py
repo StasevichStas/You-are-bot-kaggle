@@ -116,7 +116,7 @@ def get_long_words_df(
                     "dialog_id": row["dialog_id"],
                     "word": w[:40],
                     "word_len": len(w),
-                    "text_preview": row["text_str"][:10],
+                    #"text_preview": row["text_str"][:10],
                 })
     if not rows:
         return pd.DataFrame(columns=["is_bot", "dialog_id", "word", "word_len", "text_preview"])
