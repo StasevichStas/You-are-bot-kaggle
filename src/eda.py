@@ -116,7 +116,7 @@ def get_long_words_df(
                     "dialog_id": row["dialog_id"],
                     "word": w,
                     "word_len": len(w),
-                    "text_preview": row["text_str"][:80],
+                    "text_preview": row["text_str"][:40],
                 })
     if not rows:
         return pd.DataFrame(columns=["is_bot", "dialog_id", "word", "word_len", "text_preview"])
@@ -266,7 +266,7 @@ def print_eda_report(df_train: pd.DataFrame, y_train: pd.DataFrame, long_word_th
     print(f"\n=== Реплики со словами >= {long_word_threshold} символов ===")
     print(long_by_class[["sum", "share_%"]])
 
-    long_df = get_long_words_df(work_df, words_series, threshold=long_word_threshold, top_n=15)
+    long_df = get_long_words_df(work_df, words_series, threshold=long_word_threshold, top_n=5)
     if not long_df.empty:
         print("\nТоп-15 самых длинных слов/строк:")
         print(long_df.to_string(index=False))
