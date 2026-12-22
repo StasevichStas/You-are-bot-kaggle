@@ -112,7 +112,7 @@ def get_long_words_df(
         for w in words_series.loc[idx]:
             if len(w) >= threshold:
                 rows.append({
-                    "is_bot": row["is_bot"],
+                    "is_bot": row["is_bot"][:40],
                     "dialog_id": row["dialog_id"],
                     "word": w,
                     "word_len": len(w),
