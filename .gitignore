@@ -4,3 +4,4 @@
 *.csv
 *.zip*
 !*.zip.dvc
+!*.parquet
