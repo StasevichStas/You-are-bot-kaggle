@@ -1,7 +1,7 @@
-from pathlib import Path
-import time
 from __future__ import annotations
 
+from pathlib import Path
+import time
 import math
 from dataclasses import dataclass
 import numpy as np
