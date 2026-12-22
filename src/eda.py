@@ -268,7 +268,7 @@ def print_eda_report(df_train: pd.DataFrame, y_train: pd.DataFrame, long_word_th
 
     long_df = get_long_words_df(work_df, words_series, threshold=long_word_threshold, top_n=5)
     if not long_df.empty:
-        print("\nТоп-15 самых длинных слов/строк:")
+        print("\nТоп-5 самых длинных слов/строк:")
         print(long_df.to_string(index=False))
 
     dialogs, first_msgs = build_dialog_stats(df_train)
