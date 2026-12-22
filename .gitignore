@@ -3,5 +3,4 @@
 *.json
 *.csv
 *.zip*
-!*.zip.dvc
-!*.parquet.dvc
+!*.dvc
