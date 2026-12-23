@@ -3,5 +3,6 @@
 *.json
 *.csv
 *.zip*
+*.parquet
 !*.dvc
 !requirements.txt
