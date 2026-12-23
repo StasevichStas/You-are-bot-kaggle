@@ -5,6 +5,7 @@
 *.zip*
 <<<<<<< Updated upstream
 !*.dvc
+!requirements.txt
 =======
 !*.zip.dvc
 /features
