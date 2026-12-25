@@ -31,10 +31,10 @@ def resolve_feature_cols(
     train_df: pd.DataFrame,
     test_df: pd.DataFrame,
     selected: Iterable[str] | None = None,
-    drop_cols: Iterable[str] = (),
+    drop_cols: Iterable[str] | None = None,
 ) -> list[str]:
     selected_set = set(selected) if selected is not None else None
-    drop_set = set(drop_cols)
+    drop_set = set(drop_cols) if drop_cols else set()
     test_cols = set(test_df.columns)
 
     feature_cols = [
