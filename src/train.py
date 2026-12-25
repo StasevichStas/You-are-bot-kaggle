@@ -68,6 +68,7 @@ def train_catboost_pipeline(
     submission_path: str | Path = "submission.csv",
     log_submission_artifact: bool = False,
 ) -> TrainResult:
+    drop_features = set(drop_features) if drop_features else set()
     feature_cols = resolve_feature_cols(
         train_df=train_df,
         test_df=test_df,
