@@ -4,7 +4,7 @@ import dagshub
 import mlflow
 
 REPO_OWNER = "s.astapenko"
-REPO_NAME = "kaggle_YouAreBot_v2"
+REPO_NAME = "You-are-bot-kaggle"
 DVC_ENDPOINT = f"https://dagshub.com/{REPO_OWNER}/{REPO_NAME}.s3"
 
 
