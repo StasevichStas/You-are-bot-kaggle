@@ -56,7 +56,7 @@ def train_catboost_pipeline(
     run_name: str = "baseline+PPL+TF-IDF+shap95+delcorr_v3",
     description: str = "начало",
     selected_features: Iterable[str] | None = None,
-    drop_features: Iterable[str] = (),
+    drop_features: Iterable[str] | None = None,
     n_splits: int = 5,
     iterations: int = 1500,
     learning_rate: float = 0.04,
