@@ -132,15 +132,17 @@ def analyze_correlations(
     method: str = "pearson",
     thresh: float = 0.90,
     plot_heatmap: bool = False,
-) -> tuple[pd.DataFrame, pd.DataFrame]:
+) -> tuple[pd.DataFrame, pd.DataFrame, list[str]]:
     """
-    Строит корреляционную матрицу и возвращает таблицу пар с |corr| >= thresh.
-    Heatmap по умолчанию выключен, чтобы не засорять вывод при большом числе фич.
+    Строит корреляционную матрицу, возвращает:
+    - corr: матрицу корреляций
+    - pairs_df: таблицу пар с |corr| >= thresh
+    - drop_candidates: список кандидатов на удаление (слабейший по SHAP в паре)
     """
     num_X = X.select_dtypes(include=[np.number]).copy()
     corr = num_X.corr(method=method)
 
-    shap_map = {}
+    shap_map: dict[str, float] = {}
     if leaderboard_df is not None:
         shap_map = dict(zip(leaderboard_df["feature"], leaderboard_df["mean_abs_shap"]))
 
@@ -189,6 +191,16 @@ def analyze_correlations(
     else:
         pairs_df = pd.DataFrame(columns=pair_cols)
 
+    drop_candidates: list[str] = []
+    dropped_set: set[str] = set()
+    for row in pairs_df.itertuples(index=False):
+        f1, f2, weaker = row.feat_1, row.feat_2, row.weaker_by_shap
+        if f1 in dropped_set or f2 in dropped_set:
+            continue
+        candidate = weaker if weaker is not None else f2
+        drop_candidates.append(candidate)
+        dropped_set.add(candidate)
+
     if plot_heatmap:
         n = len(cols)
         fig_size = max(6, min(18, n * 0.45))
@@ -200,7 +212,7 @@ def analyze_correlations(
         ax.set_yticklabels(cols, fontsize=8)
         ax.set_title(f"Correlation matrix ({method}, n={n})")
         fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
-        fig.tight_layout()
+        plt.tight_layout()
         plt.show()
 
-    return corr, pairs_df
+    return corr, pairs_df, drop_candidates
