@@ -245,7 +245,7 @@ def build_two_part_perplexity_features(
     df["phi_log_ppl"] = np.log1p(np.clip(ppl, a_min=0.0, a_max=None))
 
     spk_df = (
-        df.groupby(["dialog_id", "participant_index"], as_index=False)
+        df.groupby(["dialog_id", "participant_index", "is_bot"], as_index=False)
         .agg(
             phi_n_msgs=("phi_ppl", "count"),
             phi_ppl_mean=("phi_ppl", "mean"),
@@ -314,7 +314,7 @@ def build_two_part_perplexity_features(
         merged["phi_ppl_median"] - merged["phi_partner_ppl_median"]
     )
 
-    key_cols = ["dialog_id", "participant_index"]
+    key_cols = ["dialog_id", "participant_index", "is_bot"]
     feature_cols = [c for c in merged.columns if c not in key_cols]
     out = (
         merged[key_cols + feature_cols]
