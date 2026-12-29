@@ -92,7 +92,7 @@ def load_model(
 def summarize_perplexity_by_class(
     df_with_ppl: pd.DataFrame,
     target_col: str = "is_bot",
-    ppl_col: str = "phi_ppl",
+    ppl_col: str = "llm_ppl",
 ) -> pd.DataFrame:
     """Считает сводку по перплексии (включая медиану и IQR) для людей и ботов."""
     valid_df = df_with_ppl.dropna(subset=[ppl_col])
@@ -114,7 +114,7 @@ def summarize_perplexity_by_class(
 def plot_perplexity_boxplots(
     df_with_ppl: pd.DataFrame,
     target_col: str = "is_bot",
-    ppl_col: str = "phi_ppl",
+    ppl_col: str = "llm_ppl",
     cap_percentile: float = 90.0,
 ) -> plt.Figure:
     """Строит два boxplot-а по перплексии: в log-шкале и с отсечением верхнего перцентиля."""
@@ -209,7 +209,7 @@ def compute_df_perplexity(
     max_dialogs: int | None = None,
     max_len: int = 2048,
 ) -> pd.DataFrame:
-    """Считает условную перплексию для каждого сообщения в диалоге -> колонка `phi_ppl`."""
+    """Считает условную перплексию для каждого сообщения в диалоге -> колонка `llm_ppl`."""
     work_df = df.sort_values(["dialog_id", "num_message"]).copy()
 
     if max_dialogs is not None:
@@ -229,7 +229,7 @@ def compute_df_perplexity(
             ppls.append(ppl)
             history_lines.append(target_line)
 
-    work_df["phi_ppl"] = ppls
+    work_df["llm_ppl"] = ppls
     return work_df
 
 def build_two_part_perplexity_features(
@@ -241,46 +241,46 @@ def build_two_part_perplexity_features(
     и контраст со вторым участником. При необходимости сохраняет результат в parquet.
     """
     df = df_with_ppl.copy()
-    ppl = df["phi_ppl"].astype(float)
-    df["phi_log_ppl"] = np.log1p(np.clip(ppl, a_min=0.0, a_max=None))
+    ppl = df["llm_ppl"].astype(float)
+    df["llm_log_ppl"] = np.log1p(np.clip(ppl, a_min=0.0, a_max=None))
 
     spk_df = (
         df.groupby(["dialog_id", "participant_index"], as_index=False)
         .agg(
-            phi_n_msgs=("phi_ppl", "count"),
-            phi_ppl_mean=("phi_ppl", "mean"),
-            phi_ppl_median=("phi_ppl", "median"),
-            phi_ppl_std=("phi_ppl", "std"),
-            phi_ppl_var=("phi_ppl", "var"),
-            phi_log_mean=("phi_log_ppl", "mean"),
-            phi_log_median=("phi_log_ppl", "median"),
-            phi_log_std=("phi_log_ppl", "std"),
-            phi_log_var=("phi_log_ppl", "var"),
-            phi_log_min=("phi_log_ppl", "min"),
-            phi_log_max=("phi_log_ppl", "max"),
-            phi_log_q25=("phi_log_ppl", lambda s: np.nanpercentile(s, 25)),
-            phi_log_q75=("phi_log_ppl", lambda s: np.nanpercentile(s, 75)),
+            llm_n_msgs=("llm_ppl", "count"),
+            llm_ppl_mean=("llm_ppl", "mean"),
+            llm_ppl_median=("llm_ppl", "median"),
+            llm_ppl_std=("llm_ppl", "std"),
+            llm_ppl_var=("llm_ppl", "var"),
+            llm_log_mean=("llm_log_ppl", "mean"),
+            llm_log_median=("llm_log_ppl", "median"),
+            llm_log_std=("llm_log_ppl", "std"),
+            llm_log_var=("llm_log_ppl", "var"),
+            llm_log_min=("llm_log_ppl", "min"),
+            llm_log_max=("llm_log_ppl", "max"),
+            llm_log_q25=("llm_log_ppl", lambda s: np.nanpercentile(s, 25)),
+            llm_log_q75=("llm_log_ppl", lambda s: np.nanpercentile(s, 75)),
         )
     )
-    spk_df["phi_log_iqr"] = spk_df["phi_log_q75"] - spk_df["phi_log_q25"]
+    spk_df["llm_log_iqr"] = spk_df["llm_log_q75"] - spk_df["llm_log_q25"]
 
     partner_cols_src = [
         "dialog_id",
         "participant_index",
-        "phi_ppl_median",
-        "phi_log_mean",
-        "phi_log_median",
-        "phi_log_var",
+        "llm_ppl_median",
+        "llm_log_mean",
+        "llm_log_median",
+        "llm_log_var",
     ]
     partner_df = (
         spk_df[partner_cols_src]
         .rename(
             columns={
                 "participant_index": "partner_index",
-                "phi_ppl_median": "phi_partner_ppl_median",
-                "phi_log_mean": "phi_partner_log_mean",
-                "phi_log_median": "phi_partner_log_median",
-                "phi_log_var": "phi_partner_log_var",
+                "llm_ppl_median": "llm_partner_ppl_median",
+                "llm_log_mean": "llm_partner_log_mean",
+                "llm_log_median": "llm_partner_log_median",
+                "llm_log_var": "llm_partner_log_var",
             }
         )
     )
@@ -301,17 +301,17 @@ def build_two_part_perplexity_features(
         .drop(columns=["expected_partner_idx", "partner_index"])
     )
 
-    merged["phi_diff_partner_log_median"] = (
-        merged["phi_log_median"] - merged["phi_partner_log_median"]
+    merged["llm_diff_partner_log_median"] = (
+        merged["llm_log_median"] - merged["llm_partner_log_median"]
     )
-    merged["phi_diff_partner_log_mean"] = (
-        merged["phi_log_mean"] - merged["phi_partner_log_mean"]
+    merged["llm_diff_partner_log_mean"] = (
+        merged["llm_log_mean"] - merged["llm_partner_log_mean"]
     )
-    merged["phi_diff_partner_log_var"] = (
-        merged["phi_log_var"] - merged["phi_partner_log_var"]
+    merged["llm_diff_partner_log_var"] = (
+        merged["llm_log_var"] - merged["llm_partner_log_var"]
     )
-    merged["phi_diff_partner_ppl_median"] = (
-        merged["phi_ppl_median"] - merged["phi_partner_ppl_median"]
+    merged["llm_diff_partner_ppl_median"] = (
+        merged["llm_ppl_median"] - merged["llm_partner_ppl_median"]
     )
 
     key_cols = ["dialog_id", "participant_index"]
@@ -336,7 +336,7 @@ def run_perplexity_features(
     max_dialogs: int | None = None,
     save_path: str | Path | None = None,
 ) -> tuple[pd.DataFrame, pd.DataFrame, list[str]]:
-    """Считает phi_ppl одним проходом и собирает фичи на уровне участника."""
+    """Считает llm_ppl одним проходом и собирает фичи на уровне участника."""
     t0 = time.time()
     scored_df = compute_df_perplexity(df, llm=llm, max_dialogs=max_dialogs)
     feat_df, feature_cols = build_two_part_perplexity_features(scored_df, save_path=save_path)
